@@ -34,6 +34,10 @@ export function generarCertificadoPolitica(opts: {
       titulo: opts.politica.titulo,
       codigo: opts.politica.codigo,
       version: opts.version,
+      temas:
+        opts.politica.versiones
+          .find((v) => v.version === opts.version)
+          ?.cambios.map((c) => c.titulo) ?? [],
     },
   });
 }

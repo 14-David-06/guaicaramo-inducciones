@@ -24,7 +24,20 @@ export interface CertHtmlData {
    * modulo* y topics se ignoran. Si no llega firmaPng, en su lugar se muestra
    * la aceptación electrónica con su fecha y hora.
    */
-  politica?: { titulo: string; codigo: string; version: string };
+  politica?: {
+    titulo: string;
+    codigo: string;
+    version: string;
+    /** Temáticas de la actualización: los títulos de los cambios de la versión. */
+    temas?: string[];
+  };
+}
+
+/** "de la Política …" / "del Código …": la contracción sigue el género del título. */
+const TITULOS_MASCULINOS = ["código", "plan", "reglamento", "manual", "programa", "protocolo", "procedimiento"];
+function deArticulo(titulo: string) {
+  const primera = titulo.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+  return TITULOS_MASCULINOS.includes(primera) ? "del" : "de la";
 }
 
 function escapeHtml(s: string) {
@@ -186,9 +199,11 @@ body{background:#f0f2f0;display:flex;justify-content:center;padding:32px 16px;fo
         <div class="cert-cedula">C.C. <span>${formatCedula(data.cedula)}</span></div>
         ${pol
           ? `<p class="cert-body-text">
-          Leyó y comprendió la <strong>${escapeHtml(pol.titulo)}</strong>
-          (${escapeHtml(pol.codigo)}, versión ${escapeHtml(pol.version)}),
-          escuchó el resumen de sus cambios y se comprometió a cumplirla.
+          Completó con éxito la actualización ${deArticulo(pol.titulo)}
+          <strong>${escapeHtml(pol.titulo)}</strong>
+          (${escapeHtml(pol.codigo)}, versión ${escapeHtml(pol.version)})${pol.temas?.length
+            ? `, en la cual se vieron las siguientes temáticas: ${pol.temas.map(escapeHtml).join(", ")}`
+            : ""}.
         </p>`
           : `<p class="cert-body-text">
           Completó con éxito el módulo
